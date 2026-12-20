@@ -2,12 +2,14 @@
 
 这是一篇中文学术论文的写作与验证存档：现行稿、生成脚本、门禁脚本、核对记录、所依据的现代研究与核验用书页图像，都在这里。目的是让“改了什么、怎么验的、能不能复现”三件事留下可查的痕迹。
 
+作者：钱禹舟（云南经济管理学院 教育学院 · 汉语言文学（非师范）2026 级）。
+
 ## 现在有什么
 
 ```text
 manuscript/   现行稿 v17 的 md / docx / pdf，以及上一版 v16（md，只读基线）
-build/        从 v16 重建 v17 的脚本、门禁脚本、docx 与 pdf 生成脚本、样式参考
-records/      交接文档、门禁记录、论文工作区说明、全仓库 SHA-256 清单
+build/        从 v16 重建 v17 的脚本、门禁脚本、docx 与 pdf 生成脚本、作者信息 author.json
+records/      交接文档、门禁记录、论文工作区说明、验证日志、全仓库 SHA-256 清单
 literature/   现代研究论文 PDF 与 OCR 全文（.txt）
 evidence/images/  核对引文用的书页图像（《艺文类聚》相关页）
 ```
@@ -16,7 +18,9 @@ evidence/images/  核对引文用的书页图像（《艺文类聚》相关页�
 
 v17 相对 v16 只有一处改动：把第四章末尾的两段对调——先讲“南朝宫廷体物耗损技艺为何转入北朝《枯树赋》的比兴框架”这一转化机制，最后用“综上，庾信不是时间书写的发明者……”收束全章。字句、数字、脚注一概未动。
 
-规模：正文汉字 17,960，第四章 2,038；脚注 113 条、正文引用标记 113 处（零复用）；参考文献 30 条。docx 内含真实 Word 脚注；pdf 为 20 页、A4、页底脚注、可检索文本。
+规模：正文汉字 17,960，第四章 2,038；脚注 113 条、正文引用标记 113 处（零复用）；参考文献 30 条。
+
+docx 与 pdf 都是标准中文论文版式：题目（黑体二号）／副标题（楷体小三）／作者（楷体四号）／单位（宋体小五）／摘要·关键词（宋体小五）／正文（宋体五号，1.5 倍行距，首行缩进 2 字符）／页下真脚注（宋体小五）／文末作者简介。docx 含真实 Word 脚注 113 条；pdf 为 16 页、A4、页底脚注、可检索文本。作者与单位信息在 build/author.json，正文 md 不含（以免影响门禁字数基线）。
 
 ## 怎么验证
 
@@ -30,17 +34,18 @@ python3 build/check_A_v17.py manuscript/A方向-v16修订稿.md ; echo "EXIT=$?"
 # 2) 指纹：与 records/SHA256SUMS.txt 对照
 shasum -a 256 manuscript/A方向-v17修订稿.md manuscript/A方向-v17修订稿.docx manuscript/A方向-v17修订稿.pdf
 
-# 3) docx：脚注引用应为 113
-python3 - <<'PY'
+# 3) docx：脚注引用应为 113，且含作者与单位
+python3 - <<PY
 import zipfile,re
-x=zipfile.ZipFile('manuscript/A方向-v17修订稿.docx').read('word/document.xml').decode('utf-8')
-print('footnoteReference =', len(re.findall(r'<w:footnoteReference', x)))
+x=zipfile.ZipFile("manuscript/A方向-v17修订稿.docx").read("word/document.xml").decode("utf-8")
+print("footnoteReference =", len(re.findall(r"<w:footnoteReference", x)))
+print("author =", "钱禹舟" in x, "| school =", "云南经济管理学院" in x)
 PY
 
-# 4) pdf：页数应为 20，字体含 Songti-SC / Heiti-SC-Bold / Kaiti-SC
-python3 - <<'PY'
+# 4) pdf：页数应为 16，字体含 Songti-SC / Heiti-SC-Bold / Kaiti-SC
+python3 - <<PY
 from pypdf import PdfReader
-r=PdfReader('manuscript/A方向-v17修订稿.pdf'); print('pages =', len(r.pages))
+r=PdfReader("manuscript/A方向-v17修订稿.pdf"); print("pages =", len(r.pages))
 PY
 ```
 
